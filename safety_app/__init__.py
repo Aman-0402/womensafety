@@ -3,7 +3,6 @@ import logging
 import os
 from pathlib import Path
 
-import mysql.connector
 from dotenv import load_dotenv
 from flask import Flask, jsonify, redirect, render_template, request, url_for
 from flask_wtf.csrf import CSRFError
@@ -12,6 +11,7 @@ from werkzeug.middleware.proxy_fix import ProxyFix
 
 from . import admin, auth, cli, db, main
 from .config import load_config
+from .migrations import migrate
 from .security import csrf, limiter, register_security
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -40,6 +40,12 @@ def create_app(overrides=None):
         raise RuntimeError(
             "SECRET_KEY must be set to at least 32 characters. Copy .env.example to .env and fill it in."
         )
+
+    if app.config["DB_ENGINE"] not in db.ENGINES:
+        raise RuntimeError("DB_ENGINE must be 'sqlite' or 'mysql'.")
+    if app.config["DB_ENGINE"] == "sqlite":
+        # A local file needs no separate setup step.
+        migrate(app.config)
 
     if app.config["TRUST_PROXY"]:
         app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
@@ -83,11 +89,13 @@ def register_error_handlers(app):
             return redirect(error.get_response().headers.get("Location", url_for("main.home")), error.code)
         return _error_response(error.code or 500)
 
-    @app.errorhandler(mysql.connector.Error)
     def handle_database(error):
         # The message can contain personal data, so log only the error type and number.
         log.error("Database error: %s errno=%s", type(error).__name__, getattr(error, "errno", None))
         return _error_response(503)
+
+    for error_class in db.DatabaseError:
+        app.register_error_handler(error_class, handle_database)
 
     @app.errorhandler(Exception)
     def handle_unexpected(error):

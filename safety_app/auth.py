@@ -1,11 +1,10 @@
 """Registration, login, passwords and account deletion."""
 from datetime import date
 
-import mysql.connector
-from flask import Blueprint, current_app, flash, g, redirect, render_template, request, session, url_for
+from flask import Blueprint, abort, current_app, flash, g, redirect, render_template, request, session, url_for
 from flask_limiter.util import get_remote_address
 
-from . import accounts, db, validators
+from . import accounts, db, demo, validators
 from .mail import mail_configured, send_reset_email
 from .security import hash_password, limiter, login_required, sign_in, verify_password
 
@@ -38,6 +37,7 @@ def register():
     error = _first_error(
         validators.name_error(form["name"]),
         validators.email_error(form["email"]),
+        "That email address is reserved for demos. Use your own." if demo.is_demo(form["email"]) else None,
         validators.phone_error(form["phone"]),
         None if born else "Enter your date of birth.",
         validators.password_error(password, request.form.get("confirm_password", "")),
@@ -56,7 +56,7 @@ def register():
                 "INSERT INTO users (name, email, phone, password) VALUES (%s, %s, %s, %s)",
                 (form["name"], form["email"], form["phone"], hash_password(password)),
             )
-        except mysql.connector.IntegrityError:
+        except db.IntegrityError:
             error = "That email is already registered. Log in instead."
         else:
             flash("Account created. Log in to continue.", "success")
@@ -73,17 +73,33 @@ def login():
     if request.method == "GET":
         if g.user:
             return redirect(url_for("main.dashboard"))
+        if demo.enabled():
+            demo.ensure_accounts()
         return render_template("login.html", email="")
 
     email = request.form.get("email", "").strip().lower()
     user = db.query_one("SELECT id, password FROM users WHERE email = %s", (email,))
 
+    if demo.is_demo(email) and not demo.enabled():
+        user = None
     if verify_password(user["password"] if user else None, request.form.get("password", "")):
         sign_in(user["id"], user["password"])
         return redirect(url_for("main.dashboard"))
 
     flash("Wrong email or password.", "error")
     return render_template("login.html", email=email), 401
+
+
+@bp.route("/demo-login", methods=["POST"])
+@limiter.limit("30 per 15 minutes")
+def demo_login():
+    role = request.form.get("role", "")
+    if not demo.enabled() or role not in demo.ACCOUNTS:
+        abort(404)
+    demo.ensure_accounts()
+    user = demo.account(role)
+    sign_in(user["id"], user["password"])
+    return redirect(url_for("admin.dashboard" if role == "admin" else "main.dashboard"))
 
 
 @bp.route("/logout", methods=["POST"])
@@ -99,6 +115,9 @@ def logout():
 def change_password():
     if request.method == "GET":
         return render_template("change_password.html")
+    if demo.is_demo(g.user["email"]):
+        flash("The demo password can't be changed.", "error")
+        return redirect(url_for("auth.change_password"))
 
     new_password = request.form.get("new_password", "")
     if not verify_password(g.user["password"], request.form.get("current_password", "")):
@@ -122,7 +141,7 @@ def forgot_password():
 
     email = request.form.get("email", "").strip().lower()
     user = db.query_one("SELECT id, email FROM users WHERE email = %s", (email,))
-    if user:
+    if user and not demo.is_demo(user["email"]):
         token = accounts.create_reset_token(user["id"])
         link = current_app.config["APP_BASE_URL"] + url_for("auth.reset_password", token=token)
         send_reset_email(current_app.config, user["email"], link)
@@ -154,12 +173,18 @@ def reset_password(token):
 @login_required
 @limiter.limit("5 per hour")
 def delete_account():
+    if demo.is_demo(g.user["email"]):
+        flash("Demo accounts can't be deleted.", "error")
+        return redirect(url_for("main.profile"))
     if not verify_password(g.user["password"], request.form.get("password", "")):
         flash("Wrong password. Your account was not deleted.", "error")
         return redirect(url_for("main.profile"))
 
     if g.user["role"] == "admin":
-        admins = db.query_one("SELECT COUNT(*) AS total FROM users WHERE role = 'admin'")
+        admins = db.query_one(
+            "SELECT COUNT(*) AS total FROM users WHERE role = 'admin' AND email NOT LIKE %s",
+            ("%" + demo.DOMAIN,),
+        )
         if admins["total"] <= 1:
             flash("You are the only admin. Make another admin before deleting this account.", "error")
             return redirect(url_for("main.profile"))

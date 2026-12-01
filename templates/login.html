@@ -1,8 +1,26 @@
-{% extends "base.html" %}
+{% extends "_auth.html" %}
+{% from "_macros.html" import photo %}
 {% block title %}Log in{% endblock %}
-{% block main_class %}narrow{% endblock %}
-{% block content %}
+{% block form %}
 <h1>Log in</h1>
+{% if demo_enabled %}
+<section class="demo-box" aria-labelledby="demo-heading">
+    <h2 id="demo-heading">Try the demo</h2>
+    <p>One tap, no sign-up.</p>
+    <form method="post" action="{{ url_for('auth.demo_login') }}" class="demo-buttons">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="button" type="submit" name="role" value="user">Enter as user</button>
+        <button class="button button-outline" type="submit" name="role" value="admin">Enter as admin</button>
+    </form>
+    <dl>
+        {% for key, account in demo_accounts.items() %}
+        <div><dt>{{ key | capitalize }} ID</dt><dd>{{ account.email }}</dd></div>
+        {% endfor %}
+        <div><dt>Password</dt><dd>{{ demo_password }}</dd></div>
+    </dl>
+</section>
+<h2>Your account</h2>
+{% endif %}
 <form class="form" method="post" action="{{ url_for('auth.login') }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <label for="email">Email</label>

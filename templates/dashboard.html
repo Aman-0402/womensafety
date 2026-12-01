@@ -1,10 +1,10 @@
 {% extends "base.html" %}
 {% from "_macros.html" import helplines %}
 {% block content %}
-<h1>Hello, {{ current_user.name }}</h1>
+<h1 class="greeting">Hello, {{ current_user.name }}</h1>
 
 <div class="split">
-    <section class="sos-stage" aria-labelledby="sos-heading">
+    <section class="sos-stage sos-panel" aria-labelledby="sos-heading">
         <h2 id="sos-heading" class="visually-hidden">Emergency</h2>
         <div class="rings">
             <button type="button" class="sos" id="sosButton">SOS<small>Save location</small></button>
@@ -44,10 +44,10 @@
 
         <section class="section" aria-labelledby="more-heading">
             <h2 id="more-heading">Also here</h2>
-            <ul class="list">
-                <li class="row"><a href="{{ url_for('main.live_location') }}">Check my location</a></li>
-                <li class="row"><a href="{{ url_for('main.alert_history') }}">Past SOS alerts</a></li>
-                <li class="row"><a href="{{ url_for('main.safety') }}">Safety tips</a></li>
+            <ul class="tiles">
+                <li><a href="{{ url_for('main.live_location') }}">Check my location</a></li>
+                <li><a href="{{ url_for('main.alert_history') }}">Past SOS alerts</a></li>
+                <li><a href="{{ url_for('main.safety') }}">Safety tips</a></li>
             </ul>
         </section>
     </div>

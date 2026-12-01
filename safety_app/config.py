@@ -1,6 +1,9 @@
 """Settings come from environment variables (and .env during development)."""
 import os
 from datetime import timedelta
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
 
 
 def _flag(name):
@@ -11,6 +14,8 @@ def load_config():
     env = os.environ.get
     return {
         "SECRET_KEY": env("SECRET_KEY", ""),
+        "DB_ENGINE": env("DB_ENGINE", "sqlite").lower(),
+        "SQLITE_PATH": str(ROOT / env("SQLITE_PATH", "instance/women_safety.db")),
         "DB_HOST": env("DB_HOST", "127.0.0.1"),
         "DB_PORT": int(env("DB_PORT", "3306")),
         "DB_USER": env("DB_USER", "root"),
@@ -18,6 +23,7 @@ def load_config():
         "DB_NAME": env("DB_NAME", "women_safety"),
         "DB_POOL_SIZE": int(env("DB_POOL_SIZE", "10")),
         "APP_BASE_URL": env("APP_BASE_URL", "http://127.0.0.1:5000").rstrip("/"),
+        "DEMO_MODE": env("DEMO_MODE", ""),
         "MIN_AGE": int(env("MIN_AGE", "18")),
         "PHONE_COUNTRY_CODE": env("PHONE_COUNTRY_CODE", "91"),
         "PRIVACY_CONTACT_EMAIL": env("PRIVACY_CONTACT_EMAIL", ""),

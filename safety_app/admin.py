@@ -67,7 +67,7 @@ def tips():
     return render_template("admin.html", tips=all_tips)
 
 
-@bp.route("/delete-tip/<int:tip_id>", methods=["POST"])
+@bp.route("/delete-tip/<int(max=2147483647):tip_id>", methods=["POST"])
 @admin_required
 def delete_tip(tip_id):
     if db.execute("DELETE FROM safety_tips WHERE id = %s", (tip_id,)):

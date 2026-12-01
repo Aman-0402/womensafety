@@ -1,14 +1,70 @@
 {% extends "base.html" %}
-{% from "_macros.html" import helplines %}
+{% from "_macros.html" import helplines, photo %}
+{% block body_class %}home{% endblock %}
 {% block content %}
-<section class="hero">
-    <div>
-        <h1>When something feels wrong, keep help one tap away.</h1>
-        <p class="lead">Save trusted people, record where you are, and message them your location from your own phone.</p>
+<section class="hero bleed">
+    <canvas id="city" aria-hidden="true"></canvas>
+    <div class="wrap hero-inner">
+        <h1 class="poster">
+            <span>Any road.</span>
+            <span>Any hour.</span>
+            <span>Help close by.</span>
+        </h1>
+        <p class="lead">Save the people you trust. Mark where you are with one button. Send them your location from your own phone.</p>
         <div class="actions">
-            <a class="button" href="{{ url_for('auth.register') }}">Create account</a>
-            <a class="button button-outline" href="{{ url_for('auth.login') }}">Log in</a>
+            <a class="button button-sun" href="{{ url_for('auth.register') }}">Create account</a>
+            {% if demo_enabled %}
+            <a class="button button-ghost" href="{{ url_for('auth.login') }}">Try the demo</a>
+            {% else %}
+            <a class="button button-ghost" href="{{ url_for('auth.login') }}">Log in</a>
+            {% endif %}
         </div>
+    </div>
+</section>
+
+<div class="ticker bleed" aria-hidden="true">
+    <div class="ticker-track">
+        {% for _ in range(2) %}
+        <p><span>Emergency 112</span><span>Women helpline 181</span><span>Call first</span><span>Share your route</span><span>Trust your instinct</span></p>
+        {% endfor %}
+    </div>
+</div>
+
+<section class="urgent" data-reveal>
+    <p class="giant" aria-hidden="true">112</p>
+    <div>
+        <h2>In danger right now?</h2>
+        <p>Call first. You don't need an account.</p>
+        {{ helplines() }}
+    </div>
+</section>
+
+<section class="story" aria-labelledby="how-heading">
+    <h2 id="how-heading" class="headline" data-reveal>Set it up before you need it</h2>
+    <ol class="steps" tabindex="0" aria-label="Three steps">
+        <li data-reveal>
+            <figure class="frame" data-tilt>{{ photo('rider', 'A woman on a scooter, face covered by a scarf, riding through city traffic', '(max-width: 860px) 92vw, 30vw') }}</figure>
+            <h3>Save your people</h3>
+            <p>Add up to 20 trusted contacts. Call, text or WhatsApp them from your home screen.</p>
+        </li>
+        <li data-reveal>
+            <figure class="frame" data-tilt>{{ photo('traffic', 'Evening traffic in Delhi blurred into streaks of red and white light', '(max-width: 860px) 92vw, 30vw') }}</figure>
+            <h3>Press SOS</h3>
+            <p>Your location and the time are saved to your history, ready to open in a map.</p>
+        </li>
+        <li data-reveal>
+            <figure class="frame" data-tilt>{{ photo('lane', 'A woman in a yellow sari walking down a narrow lane in Jodhpur, seen from behind', '(max-width: 860px) 92vw, 30vw') }}</figure>
+            <h3>Send where you are</h3>
+            <p>The message opens with your map link already written. You press send.</p>
+        </li>
+    </ol>
+</section>
+
+<section class="try" data-reveal>
+    <div>
+        <h2 class="headline">One button. Big enough to find without looking.</h2>
+        <p>Also inside: your live coordinates, a history you can delete, and short safety tips.</p>
+        <a class="button" href="{{ url_for('auth.register') }}">Create account</a>
     </div>
     <div class="sos-stage">
         <div class="rings">
@@ -17,20 +73,5 @@
         <p class="sos-status" data-demo-status role="status">This button is a demo. Nothing is saved or sent.</p>
     </div>
 </section>
-
-<section class="section">
-    <h2>In danger right now?</h2>
-    <p>Call first. You don't need an account.</p>
-    {{ helplines() }}
-</section>
-
-<section class="section">
-    <h2>What you can do</h2>
-    <dl class="feature-list">
-        <div><dt>Record an SOS</dt><dd>Save your location and time with one button, then call or message someone.</dd></div>
-        <div><dt>Keep trusted contacts</dt><dd>Call, text or WhatsApp them straight from your home screen.</dd></div>
-        <div><dt>Check your location</dt><dd>See your coordinates and open them in a map. Nothing is stored.</dd></div>
-        <div><dt>Read safety tips</dt><dd>Short, practical advice you can read before you need it.</dd></div>
-    </dl>
-</section>
 {% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/city.js') }}" defer></script>{% endblock %}

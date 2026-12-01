@@ -6,6 +6,12 @@
 <a href="https://www.google.com/maps?q={{ lat }},{{ lon }}" target="_blank" rel="noopener noreferrer">{{ text }}</a>
 {%- endmacro %}
 
+{% macro photo(name, alt, sizes, lazy=true) -%}
+<img src="{{ url_for('static', filename='img/' ~ name ~ '-640.webp') }}"
+     srcset="{{ url_for('static', filename='img/' ~ name ~ '-640.webp') }} 640w, {{ url_for('static', filename='img/' ~ name ~ '-1400.webp') }} 1400w"
+     sizes="{{ sizes }}" width="1400" height="933" alt="{{ alt }}"{% if lazy %} loading="lazy"{% endif %} decoding="async">
+{%- endmacro %}
+
 {% macro helplines() %}
 <div class="helplines">
     <a class="button button-danger" href="tel:112">Call 112 emergency</a>

@@ -1,6 +1,7 @@
 """Account data operations shared by web views and command line tools."""
 import hashlib
 import secrets
+from datetime import datetime, timedelta, timezone
 
 from . import db
 
@@ -14,12 +15,13 @@ def _token_hash(token):
 def create_reset_token(user_id):
     """Return a new single-use token and cancel any earlier ones."""
     token = secrets.token_urlsafe(32)
+    expires = datetime.now(timezone.utc) + timedelta(minutes=RESET_MINUTES)
     with db.transaction() as cursor:
         cursor.execute("DELETE FROM password_resets WHERE user_id = %s", (user_id,))
         cursor.execute(
             "INSERT INTO password_resets (user_id, token_hash, expires_at) "
-            "VALUES (%s, %s, UTC_TIMESTAMP() + INTERVAL %s MINUTE)",
-            (user_id, _token_hash(token), RESET_MINUTES),
+            "VALUES (%s, %s, %s)",
+            (user_id, _token_hash(token), expires.strftime(db.TIME_FORMAT)),
         )
     return token
 
@@ -44,8 +46,8 @@ def reset_password(token, password_hash):
         if cursor.rowcount != 1:
             return False
         cursor.execute(
-            "UPDATE users u JOIN password_resets r ON r.user_id = u.id "
-            "SET u.password = %s WHERE r.token_hash = %s",
+            "UPDATE users SET password = %s "
+            "WHERE id = (SELECT user_id FROM password_resets WHERE token_hash = %s)",
             (password_hash, _token_hash(token)),
         )
     return True

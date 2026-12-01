@@ -23,6 +23,7 @@ jobs:
           --health-interval=10s --health-timeout=5s --health-retries=10
     env:
       TEST_DB_PASSWORD: ci-only-password
+      TEST_REQUIRE_MYSQL: "1"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

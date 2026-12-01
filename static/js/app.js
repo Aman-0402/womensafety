@@ -25,3 +25,8 @@ if (demoButton) {
             "Demo only: nothing was saved or sent. In an emergency call 112.";
     });
 }
+
+// Lets the app install on phones and show an offline screen.
+if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("/sw.js").catch(function () {});
+}

@@ -7,11 +7,17 @@
     <meta name="theme-color" content="#2b1436">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="description" content="Save trusted contacts, record your location in an emergency and read safety tips.">
-    <title>{% block title %}Home{% endblock %} | Women Safety</title>
+    <title>{% block title %}Home{% endblock %} | SafeRaasta</title>
+    <link rel="manifest" href="{{ url_for('static', filename='manifest.webmanifest') }}">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/apple-180.png') }}">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="SafeRaasta">
     <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+    <link rel="preload" href="{{ url_for('static', filename='fonts/plus-jakarta-sans-800.woff2').split('?')[0] }}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{{ url_for('static', filename='fonts/inter-400.woff2').split('?')[0] }}" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
-<body class="{% if current_user %}signed-in{% endif %}">
+<body class="{% if current_user %}signed-in{% endif %} {% block body_class %}{% endblock %}">
     <a class="skip-link" href="#main">Skip to content</a>
 
     {% set tabs = [
@@ -26,8 +32,9 @@
         <div class="wrap topbar-inner">
             <a class="brand" href="{{ url_for('main.dashboard' if current_user else 'main.home') }}">
                 <img src="{{ url_for('static', filename='favicon.svg') }}" alt="" width="28" height="28">
-                Women Safety
+                SafeRaasta
             </a>
+            {% if demo_session %}<span class="demo-tag">Demo</span>{% endif %}
 
             {% if current_user %}
             <nav class="topnav" aria-label="Account">
@@ -58,24 +65,31 @@
             {% endfor %}
         {% endwith %}
         {% block content %}{% endblock %}
+        {% if demo_session %}
+        <p class="demo-note">Demo account. Everyone shares it, so don't enter real details.</p>
+        {% endif %}
     </main>
 
     <footer class="footer">
         <div class="wrap">
             <p>In an emergency call <a href="tel:112">112</a>. This app does not contact anyone for you.</p>
-            <p><a href="{{ url_for('main.privacy') }}">Privacy</a></p>
+            <p class="footer-links"><a href="{{ url_for('main.privacy') }}">Privacy</a> <a href="{{ url_for('main.credits') }}">Photo and font credits</a></p>
         </div>
     </footer>
 
     {% if current_user %}
     <nav class="tabbar" aria-label="Sections">
-        {% for endpoint, label, symbol in tabs %}
-        <a href="{{ url_for(endpoint) }}"{% if request.endpoint == endpoint %} aria-current="page"{% endif %}>{{ icon(symbol) }}<span>{{ label }}</span></a>
+        {# SOS sits in the middle, where a thumb reaches it first. #}
+        {% for endpoint, label, symbol in [tabs[1], tabs[2], tabs[0], tabs[3], tabs[4]] %}
+        <a href="{{ url_for(endpoint) }}"{% if symbol == 'home' %} class="tab-sos" aria-label="SOS and home"{% endif %}{% if request.endpoint == endpoint %} aria-current="page"{% endif %}>
+            {%- if symbol == 'home' %}<span class="tab-sos-dot">SOS</span>{% else %}{{ icon(symbol) }}<span>{{ label }}</span>{% endif -%}
+        </a>
         {% endfor %}
     </nav>
     {% endif %}
 
     <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/motion.js') }}" defer></script>
     {% block scripts %}{% endblock %}
 </body>
 </html>

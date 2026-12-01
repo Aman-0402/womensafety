@@ -1,7 +1,9 @@
-{% extends "base.html" %}
+{% extends "_auth.html" %}
+{% from "_macros.html" import photo %}
 {% block title %}Create account{% endblock %}
-{% block main_class %}narrow{% endblock %}
-{% block content %}
+{% block auth_photo %}{{ photo('rider', 'A woman on a scooter riding through city traffic', '(max-width: 860px) 92vw, 52vw', lazy=false) }}{% endblock %}
+{% block auth_caption %}Your road. Your people.{% endblock %}
+{% block form %}
 <h1>Create account</h1>
 <form class="form" method="post" action="{{ url_for('auth.register') }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">

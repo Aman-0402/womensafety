@@ -1,3 +1,7 @@
+import sqlite3
+from datetime import datetime, timezone
+from pathlib import Path
+
 import pytest
 
 from conftest import drop_database, raw_connection
@@ -102,7 +106,33 @@ def test_admin_dashboard_handles_odd_page_numbers(make_user):
         assert admin.get(f"/admin/dashboard?users_page={value}&alerts_page={value}").status_code == 200
 
 
+def test_migrations_run_once(app):
+    assert migrate(app.config) == []
+
+
+def test_sos_time_is_current_utc(make_user, query):
+    make_user().post("/send-sos", json={"latitude": 1, "longitude": 2})
+    saved = query("SELECT created_at FROM sos_alerts")[0]["created_at"]
+    now = datetime.now(timezone.utc).replace(tzinfo=None)
+    assert abs((now - saved).total_seconds()) < 60
+
+
+def test_sqlite_backup(app, make_user):
+    if app.config["DB_ENGINE"] != "sqlite":
+        pytest.skip("SQLite only")
+    make_user()
+    result = app.test_cli_runner().invoke(args=["backup-db"])
+    assert result.exit_code == 0, result.output
+    target = Path(result.output.split("to ", 1)[1].strip())
+    copy = sqlite3.connect(target)
+    assert copy.execute("SELECT COUNT(*) FROM users").fetchone()[0] == 1
+    copy.close()
+    target.unlink()
+
+
 def test_migrations_upgrade_a_hand_made_database(app):
+    if app.config["DB_ENGINE"] != "mysql":
+        pytest.skip("MySQL only")
     name = "women_safety_legacy_test"
     config = {**app.config, "DB_NAME": name}
     drop_database(config, name)

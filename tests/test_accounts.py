@@ -102,7 +102,7 @@ def test_expired_and_replaced_links_fail(app, query):
     from safety_app import db
 
     with app.app_context():
-        db.execute("UPDATE password_resets SET expires_at = UTC_TIMESTAMP() - INTERVAL 1 MINUTE")
+        db.execute("UPDATE password_resets SET expires_at = %s", ("2000-01-01 00:00:00",))
     assert client.get(f"/reset-password/{new}").status_code == 302
 
 

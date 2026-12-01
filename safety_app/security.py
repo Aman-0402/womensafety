@@ -9,7 +9,7 @@ from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 from flask_wtf.csrf import CSRFProtect
 
-from . import db
+from . import db, demo
 
 csrf = CSRFProtect()
 limiter = Limiter(key_func=get_remote_address)
@@ -52,7 +52,7 @@ def sign_in(user_id, password_hash):
 
 def load_user():
     g.user = None
-    if request.endpoint in (None, "static", "main.health"):
+    if request.endpoint in (None, "static", "main.health", "main.service_worker"):
         return
     user_id = session.get("user_id")
     if user_id is None:
@@ -61,6 +61,9 @@ def load_user():
         "SELECT id, name, email, phone, role, password FROM users WHERE id = %s", (user_id,)
     )
     if not user or not hmac.compare_digest(session.get("auth", ""), _fingerprint(user["password"])):
+        session.clear()
+        return
+    if demo.is_demo(user["email"]) and not demo.enabled():
         session.clear()
         return
     g.user = user
@@ -100,7 +103,14 @@ def register_security(app):
 
     @app.context_processor
     def current_user():
-        return {"current_user": g.get("user")}
+        user = g.get("user")
+        return {
+            "current_user": user,
+            "demo_enabled": demo.enabled(),
+            "demo_session": bool(user) and demo.is_demo(user["email"]),
+            "demo_accounts": demo.ACCOUNTS,
+            "demo_password": demo.PASSWORD,
+        }
 
     @app.after_request
     def add_headers(response):

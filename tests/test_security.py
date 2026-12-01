@@ -12,6 +12,17 @@ def test_secret_key_is_required():
         create_app({"SECRET_KEY": "short"})
 
 
+def test_unknown_database_engine_is_refused():
+    with pytest.raises(RuntimeError):
+        create_app({"DB_ENGINE": "oracle"})
+
+
+def test_huge_record_id_is_not_found(make_user):
+    client = make_user()
+    for path in ("/delete-contact/", "/delete-alert/"):
+        assert client.post(path + "9" * 30).status_code == 404
+
+
 def test_security_headers(app):
     response = app.test_client().get("/")
     assert "default-src 'self'" in response.headers["Content-Security-Policy"]
@@ -87,5 +98,32 @@ def test_health(app):
 
 
 def test_static_files_stay_small():
-    files = list((ROOT_DIR / "static").rglob("*.*"))
-    assert sum(path.stat().st_size for path in files) < 60 * 1024
+    static = ROOT_DIR / "static"
+    code = [*static.glob("css/*.css"), *static.glob("js/*.js")]
+    assert sum(path.stat().st_size for path in code) < 60 * 1024
+    assert sum(path.stat().st_size for path in static.glob("fonts/*.woff2")) < 140 * 1024
+    for image in static.glob("img/*"):
+        assert image.stat().st_size < 240 * 1024, image.name
+
+
+def test_photos_are_credited(app):
+    html = app.test_client().get("/credits").text
+    for name in {path.name.rsplit("-", 1)[0] for path in (ROOT_DIR / "static/img").glob("*.webp")}:
+        assert (ROOT_DIR / "safety_app/photo_credits.json").read_text(encoding="utf-8").count(f'"{name}"') == 1
+    assert html.count("CC BY") >= 3
+
+
+def test_installable_app_files(app):
+    client = app.test_client()
+    worker = client.get("/sw.js")
+    assert worker.status_code == 200 and "javascript" in worker.content_type
+    manifest = client.get("/static/manifest.webmanifest").get_json(force=True)
+    assert manifest["display"] == "standalone"
+    for entry in manifest["icons"]:
+        assert client.get(entry["src"]).status_code == 200
+    assert "tel:112" in client.get("/static/offline.html").text
+
+
+def test_service_worker_never_stores_pages():
+    worker = (ROOT_DIR / "static/sw.js").read_text(encoding="utf-8")
+    assert "/dashboard" not in worker and "cache.put(url.pathname" in worker

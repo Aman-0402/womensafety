@@ -1,4 +1,8 @@
 """Command line tools: flask --app app <command>."""
+import sqlite3
+from datetime import datetime
+from pathlib import Path
+
 import click
 from flask import url_for
 
@@ -19,6 +23,23 @@ def register(app):
         """Create or update the database tables."""
         applied = migrate(app.config)
         click.echo(f"Applied migrations: {applied}" if applied else "Database is up to date.")
+
+    @app.cli.command("backup-db")
+    def backup_db():
+        """Copy the SQLite database into backups/ (safe while the app runs)."""
+        if app.config["DB_ENGINE"] != "sqlite":
+            raise click.ClickException("This command is for SQLite. Use scripts/backup.ps1 for MySQL.")
+        source = db.sqlite_connection(app.config)
+        folder = Path(app.root_path).parent / "backups"
+        folder.mkdir(exist_ok=True)
+        target = folder / f"women_safety-{datetime.now():%Y%m%d-%H%M%S}.db"
+        copy = sqlite3.connect(target)
+        try:
+            source.backup(copy)
+        finally:
+            copy.close()
+            source.close()
+        click.echo(f"Backup written to {target}")
 
     @app.cli.command("make-admin")
     @click.argument("email")

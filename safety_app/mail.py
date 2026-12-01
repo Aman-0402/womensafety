@@ -25,7 +25,7 @@ def _deliver(settings, message):
 
 def send_reset_email(config, recipient, link):
     message = EmailMessage()
-    message["Subject"] = "Reset your Women Safety password"
+    message["Subject"] = "Reset your SafeRaasta password"
     message["From"] = config["MAIL_FROM"]
     message["To"] = recipient
     message.set_content(

@@ -1,8 +1,12 @@
 {% extends "base.html" %}
+{% from "_macros.html" import photo %}
 {% block title %}Safety tips{% endblock %}
 {% block main_class %}reading{% endblock %}
 {% block content %}
-<h1>Safety tips</h1>
+<header class="banner frame">
+    {{ photo('lane', '', '(max-width: 720px) 92vw, 44rem', lazy=false) }}
+    <h1>Safety tips</h1>
+</header>
 {% for tip in tips %}
 <article class="tip">
     <h2>{{ tip.title }}</h2>

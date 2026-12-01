@@ -1,6 +1,6 @@
-# Women Safety Web Application
+# SafeRaasta
 
-A Flask and MySQL web app to keep trusted contacts close, record your location in an emergency and read safety tips.
+A women's safety app. A Flask web app (SQLite or MySQL) to keep trusted contacts close, record your location in an emergency and read safety tips.
 
 > **This app does not contact anyone by itself.** The SOS button saves your location. You then call, text or WhatsApp someone from your own phone. In a real emergency, call your local emergency number (112 in India).
 
@@ -16,9 +16,28 @@ A Flask and MySQL web app to keep trusted contacts close, record your location i
 | Accounts | Sign up with an age check, log in, change or reset password, delete account. |
 | Admin | Totals, paginated users and SOS alerts, tip management. |
 
+## Demo login
+
+Run the app and open `/login`. Tap **Enter as user** or **Enter as admin**, or type:
+
+| Role | ID | Password |
+|------|----|----------|
+| User | `user@demo.test` | `Demo@1234` |
+| Admin | `admin@demo.test` | `Demo@1234` |
+
+The accounts are created automatically.
+
+> **This password is public.** The demo admin can see every user's details and SOS locations. By default demo mode is on only for a local SQLite setup opened through `localhost`. It is off with MySQL, behind production settings, or from other computers. `DEMO_MODE=1` forces it on: use that only for a demonstration site with no real users. `DEMO_MODE=0` turns it off and locks the demo accounts.
+
+## Use it like a phone app
+
+Open the site in the phone browser, then choose **Add to Home screen** (Android) or **Share > Add to Home Screen** (iPhone). It opens full screen with a bottom tab bar and a central SOS button, and shows a call screen when offline.
+
+Installing, offline support and location all need **HTTPS** on a phone. Plain `http://` works only on `localhost`.
+
 ## Setup
 
-You need Python 3.12 or newer and MySQL 8 (tested with Python 3.12 and MySQL 8.4). Commands are for Windows PowerShell.
+You need Python 3.12 or newer. The database is **SQLite** by default, a local file that needs no server. MySQL 8 also works. Commands are for Windows PowerShell.
 
 ### 1. Install
 
@@ -37,17 +56,23 @@ Copy-Item .env.example .env
 python -c "import secrets; print(secrets.token_hex(32))"
 ```
 
-Open `.env`, paste the printed value into `SECRET_KEY`, and set `DB_USER` and `DB_PASSWORD`.
+Open `.env` and paste the printed value into `SECRET_KEY`.
 
-### 3. Create or upgrade the database
+### 3. Choose a database
+
+**SQLite (default).** Nothing else to do. The file `instance/women_safety.db` is created on first run. It holds personal data: it is ignored by git, so keep it private and back it up.
+
+**MySQL.** In `.env` set `DB_ENGINE=mysql`, `DB_USER` and `DB_PASSWORD`, then create or upgrade the tables:
 
 ```powershell
 flask --app app init-db
 ```
 
-This creates the database and tables. On a database made with the older SQL it adds what is missing and keeps your data. Back it up first.
+On a database made with the older SQL this adds what is missing and keeps your data. Back it up first. The user that runs `init-db` needs permission to create and alter tables. The app itself only needs `SELECT`, `INSERT`, `UPDATE` and `DELETE`.
 
-The user that runs `init-db` needs permission to create and alter tables. The app itself only needs `SELECT`, `INSERT`, `UPDATE` and `DELETE` on this database, so use a limited account for it.
+Data is not copied between the two when you switch.
+
+SQLite suits one server with light traffic. Use MySQL for several servers or many simultaneous writes.
 
 ### 4. Run
 
@@ -82,11 +107,11 @@ Links work once and expire after 30 minutes.
 
 ## Tests
 
-Tests need a MySQL server. They create and drop databases named `women_safety_test` and `women_safety_legacy_test`.
+Every test runs on SQLite and on MySQL. Without a MySQL server the MySQL half is skipped. MySQL tests create and drop databases named `women_safety_test` and `women_safety_legacy_test`.
 
 ```powershell
 pip install -r requirements-dev.txt
-$env:TEST_DB_USER = "root"; $env:TEST_DB_PASSWORD = "your-password"
+$env:TEST_DB_USER = "root"; $env:TEST_DB_PASSWORD = "your-password"   # MySQL only
 pytest
 pip-audit -r requirements.txt
 ```
@@ -94,6 +119,14 @@ pip-audit -r requirements.txt
 GitHub Actions runs both on pushes to `main` and on pull requests.
 
 ## Backups
+
+SQLite:
+
+```powershell
+flask --app app backup-db
+```
+
+MySQL:
 
 ```powershell
 .\scripts\backup.ps1 -MysqlDump "C:\Program Files\MySQL\MySQL Server 8.4\bin\mysqldump.exe"
@@ -103,10 +136,11 @@ Dumps go to `backups/` (ignored by git) and are removed after 14 days. Schedule 
 
 ## Going to production
 
+- [ ] Set `DEMO_MODE=0`.
 - [ ] Change any database password that was ever committed to git.
 - [ ] Put an HTTPS reverse proxy in front of `serve.py`.
 - [ ] Set `APP_BASE_URL`, `SESSION_COOKIE_SECURE=1`, `FORCE_HTTPS=1` and `TRUST_PROXY=1`. Leave `FLASK_DEBUG=0`.
-- [ ] Use a limited database user.
+- [ ] With MySQL, use a limited database user. With SQLite, restrict who can read the database file.
 - [ ] With more than one process, set `RATELIMIT_STORAGE_URI` to a shared store (install its client library).
 - [ ] Monitor `/healthz` and collect the server logs.
 - [ ] Set `PRIVACY_CONTACT_EMAIL` and have the privacy notice and age limit reviewed for your country.
@@ -116,9 +150,10 @@ Dumps go to `backups/` (ignored by git) and are removed after 14 days. Schedule 
 
 | Route | Methods | Access |
 |-------|---------|--------|
-| `/`, `/privacy`, `/healthz` | GET | Public |
+| `/`, `/privacy`, `/credits`, `/healthz`, `/sw.js` | GET | Public |
 | `/register`, `/login`, `/forgot-password`, `/reset-password/<token>` | GET, POST | Public |
 | `/logout` | POST | Anyone |
+| `/demo-login` | POST | Demo mode only |
 | `/dashboard`, `/safety`, `/alert-history`, `/live-location` | GET | Logged in |
 | `/contacts`, `/profile`, `/change-password` | GET, POST | Logged in |
 | `/send-sos` | POST (JSON) | Logged in |
@@ -140,16 +175,21 @@ safety_app/
   config.py            Environment settings
   security.py          CSRF, rate limits, sessions, headers
   validators.py        Input checks
-  db.py                Connection pool and transactions
+  db.py                SQLite and MySQL access
   migrations.py        Versioned schema changes
   auth.py, main.py, admin.py   Routes
   accounts.py, mail.py Password reset and account deletion
   cli.py               init-db, make-admin, reset-link
-templates/, static/    Pages, styles and scripts
+templates/, static/    Pages, styles, scripts, fonts, photos and app icons
+static/sw.js           Offline screen (never caches pages)
 tests/                 pytest suite
 scripts/backup.ps1     Database backup
 database*.sql          Old query history, no longer used
 ```
+
+## Credits
+
+Photos are from Wikimedia Commons under Creative Commons licences, recorded in [safety_app/photo_credits.json](safety_app/photo_credits.json) and shown at `/credits`. Keep that page if you keep the photos. Fonts are under the SIL Open Font License (`static/fonts/`).
 
 ## Limitations
 

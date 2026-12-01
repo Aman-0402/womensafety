@@ -1,6 +1,8 @@
 """Pages for visitors and logged-in users."""
-import mysql.connector
-from flask import Blueprint, flash, g, jsonify, redirect, render_template, request, url_for
+import json
+from pathlib import Path
+
+from flask import Blueprint, current_app, flash, g, jsonify, redirect, render_template, request, url_for
 
 from . import db, validators
 from .security import limiter, login_required
@@ -9,6 +11,9 @@ bp = Blueprint("main", __name__)
 
 MAX_CONTACTS = 20
 HISTORY_LIMIT = 100
+PHOTO_CREDITS = json.loads(
+    Path(__file__).with_name("photo_credits.json").read_text(encoding="utf-8")
+)
 
 
 def _contacts(user_id):
@@ -29,12 +34,24 @@ def privacy():
     return render_template("privacy.html")
 
 
+@bp.route("/credits")
+def credits():
+    return render_template("credits.html", photos=PHOTO_CREDITS)
+
+
+@bp.route("/sw.js")
+@limiter.exempt
+def service_worker():
+    # Served from the root so it can cover every page.
+    return current_app.send_static_file("sw.js")
+
+
 @bp.route("/healthz")
 @limiter.exempt
 def health():
     try:
         db.query_one("SELECT 1 AS ok")
-    except mysql.connector.Error:
+    except db.DatabaseError:
         return jsonify(status="unavailable"), 503
     return jsonify(status="ok")
 
@@ -93,7 +110,7 @@ def contacts():
     )
 
 
-@bp.route("/delete-contact/<int:contact_id>", methods=["POST"])
+@bp.route("/delete-contact/<int(max=2147483647):contact_id>", methods=["POST"])
 @login_required
 def delete_contact(contact_id):
     deleted = db.execute(
@@ -124,7 +141,7 @@ def alert_history():
     return render_template("alert_history.html", alerts=alerts, limit=HISTORY_LIMIT)
 
 
-@bp.route("/delete-alert/<int:alert_id>", methods=["POST"])
+@bp.route("/delete-alert/<int(max=2147483647):alert_id>", methods=["POST"])
 @login_required
 def delete_alert(alert_id):
     deleted = db.execute(

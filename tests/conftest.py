@@ -1,6 +1,7 @@
-"""Tests run against a real MySQL server, in a throwaway database.
+"""Every test runs on SQLite and on MySQL, in throwaway databases.
 
-Set TEST_DB_HOST, TEST_DB_PORT, TEST_DB_USER and TEST_DB_PASSWORD.
+For MySQL set TEST_DB_HOST, TEST_DB_PORT, TEST_DB_USER and TEST_DB_PASSWORD.
+If no server answers, the MySQL tests are skipped (set TEST_REQUIRE_MYSQL=1 to fail instead).
 """
 import os
 import sys
@@ -12,6 +13,8 @@ import pytest
 ROOT_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT_DIR))
 os.environ.setdefault("SECRET_KEY", "test-only-secret-key-" + "x" * 32)
+# Importing the app must never touch a real database.
+os.environ["DB_ENGINE"] = "mysql"
 
 from safety_app import create_app  # noqa: E402
 from safety_app.db import connection_settings  # noqa: E402
@@ -34,6 +37,14 @@ def raw_connection(config):
     return mysql.connector.connect(**connection_settings(config, with_database=False))
 
 
+def mysql_unavailable():
+    try:
+        raw_connection(DB_SETTINGS).close()
+    except mysql.connector.Error as error:
+        return f"MySQL is not available (errno {error.errno})"
+    return None
+
+
 def drop_database(config, name):
     assert name.endswith("_test"), "Refusing to drop a database that is not a test database."
     conn = raw_connection(config)
@@ -41,11 +52,18 @@ def drop_database(config, name):
     conn.close()
 
 
-@pytest.fixture(scope="session")
-def app():
+@pytest.fixture(scope="session", params=["sqlite", "mysql"])
+def app(request, tmp_path_factory):
+    engine = request.param
+    if engine == "mysql" and (reason := mysql_unavailable()):
+        if os.environ.get("TEST_REQUIRE_MYSQL") == "1":
+            pytest.fail(reason)
+        pytest.skip(reason)
     application = create_app(
         {
             **DB_SETTINGS,
+            "DB_ENGINE": engine,
+            "SQLITE_PATH": str(tmp_path_factory.mktemp(engine) / "test.db"),
             "TESTING": False,
             "DB_POOL_SIZE": 4,
             "WTF_CSRF_ENABLED": False,
@@ -54,12 +72,15 @@ def app():
             "FORCE_HTTPS": False,
             "SMTP_HOST": "",
             "MIN_AGE": 18,
+            "DEMO_MODE": "0",
         }
     )
-    drop_database(application.config, DB_SETTINGS["DB_NAME"])
-    migrate(application.config)
+    if engine == "mysql":
+        drop_database(application.config, DB_SETTINGS["DB_NAME"])
+        migrate(application.config)
     yield application
-    drop_database(application.config, DB_SETTINGS["DB_NAME"])
+    if engine == "mysql":
+        drop_database(application.config, DB_SETTINGS["DB_NAME"])
 
 
 @pytest.fixture(autouse=True)

@@ -1,0 +1,13 @@
+{# Layout for signed-out account pages: photo panel beside the form. #}
+{% extends "base.html" %}
+{% from "_macros.html" import photo %}
+{% block body_class %}auth{% endblock %}
+{% block content %}
+<div class="auth-split">
+    <figure class="auth-photo frame" data-tilt>
+        {% block auth_photo %}{{ photo('traffic', 'Evening traffic in Delhi blurred into streaks of light', '(max-width: 860px) 92vw, 52vw', lazy=false) }}{% endblock %}
+        <figcaption>{% block auth_caption %}Get home. Tell someone you did.{% endblock %}</figcaption>
+    </figure>
+    <div class="panel">{% block form %}{% endblock %}</div>
+</div>
+{% endblock %}
