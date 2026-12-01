@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - Women Safety</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<div class="register-container">
+
+    <div class="register-box">
+
+        <h1>Create Account</h1>
+        <p>Join Women Safety Community</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="alert {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="POST" action="/register">
+
+            <label>Full Name</label>
+            <input type="text" name="name"
+            placeholder="Enter your full name" required>
+
+            <label>Email Address</label>
+            <input type="email" name="email"
+            placeholder="Enter your email" required>
+
+            <label>Mobile Number</label>
+            <input type="tel" name="phone"
+            placeholder="Enter mobile number"
+            pattern="[0-9]{10}" required>
+
+            <label>Password</label>
+            <input type="password" name="password"
+            placeholder="Create password"
+            minlength="8" required>
+
+            <label>Confirm Password</label>
+            <input type="password" name="confirm_password"
+            placeholder="Confirm password" required>
+
+            <button type="submit" class="register-btn">
+                Register Now
+            </button>
+
+        </form>
+
+        <p class="login-link">
+            Already have an account?
+            <a href="/login">Login Here</a>
+        </p>
+
+        <a href="/" class="back-home">← Back to Home</a>
+
+    </div>
+
+</div>
+
+</body>
+</html>

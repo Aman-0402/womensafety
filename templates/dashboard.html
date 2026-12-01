@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Women Safety Dashboard</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<header>
+    <nav class="navbar">
+        <div class="logo">Women<span>Safety</span></div>
+
+        <ul class="nav-links">
+            <li><a href="/">Home</a></li>
+            <li><a href="/dashboard">Dashboard</a></li>
+            <li><a href="/contacts">Contacts</a></li>
+            <li><a href="/safety">Safety Tips</a></li>
+            <li><a href="/logout" class="nav-btn">Logout</a></li>
+            <li><a href="{{ url_for('change_password') }}">Change Password</a></li>
+            <li><a href="/alert-history">SOS History</a></li>
+            <li><a href="/live-location">Live Location</a></li>
+            <li><a href="/profile">My Profile</a></li>
+        </ul>
+    </nav>
+</header>
+
+<section class="dashboard">
+    <div class="dashboard-welcome">
+        <h1>Welcome, {{ user.name }}! ❤️</h1>
+        <p>Your personal Women Safety Dashboard</p>
+    </div>
+
+    <div class="dashboard-cards">
+
+        <div class="dashboard-card">
+            <h2>🚨</h2>
+            <h3>Emergency SOS</h3>
+            <p>Access emergency alert feature.</p>
+            <button type="button" id="sosBtn" class="sos-button">
+                🚨 SEND SOS ALERT
+            </button>
+
+            <p id="sosMessage" aria-live="polite">
+                Press SOS only when you need emergency help.
+            </p>
+        </div>
+
+        <div class="dashboard-card">
+            <h2>📞</h2>
+            <h3>Emergency Contacts</h3>
+            <p>Manage your trusted contacts.</p>
+            <a href="/contacts">Manage Contacts</a>
+        </div>
+
+        <div class="dashboard-card">
+            <h2>🛡️</h2>
+            <h3>Safety Tips</h3>
+            <p>Learn important safety information.</p>
+            <a href="/safety">View Tips</a>
+        </div>
+
+
+        <div class="dashboard-card">
+            <h2>📍</h2>
+            <h3>SOS Alert History</h3>
+            <p>View your previous emergency alerts.</p>
+            <a href="/alert-history"> View Alert History</a>
+        </div>
+
+        <div class="dashboard-card">
+            <h2>📍</h2>
+            <h3>Live Location</h3>
+            <p>Find your current location on Google Maps.</p>
+            <a href="/live-location">Get Location</a>
+        </div>
+
+    <div class="profile-info">
+        <h2>Your Profile</h2>
+        <p><b>Name:</b> {{ user.name }}</p>
+        <p><b>Email:</b> {{ user.email }}</p>
+        <p><b>Phone:</b> {{ user.phone }}</p>
+    </div>
+</section>
+<script>
+const sosBtn = document.getElementById("sosBtn");
+const sosMessage = document.getElementById("sosMessage");
+
+sosBtn.addEventListener("click", function () {
+
+    if (!navigator.geolocation) {
+        sosMessage.textContent =
+            "Location is not supported by this browser.";
+        return;
+    }
+
+    const confirmSOS = confirm(
+        "Do you want to record an SOS alert with your current location?"
+    );
+
+    if (!confirmSOS) {
+        return;
+    }
+
+    sosBtn.disabled = true;
+    sosMessage.textContent = "Getting your location...";
+
+    navigator.geolocation.getCurrentPosition(
+
+        async function(position) {
+
+            const latitude = position.coords.latitude;
+            const longitude = position.coords.longitude;
+            const accuracy = position.coords.accuracy;
+
+            try {
+
+                const response = await fetch("/send-sos", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify({
+                        latitude: latitude,
+                        longitude: longitude,
+                        accuracy: accuracy
+                    })
+                });
+
+                const result = await response.json();
+
+                sosMessage.textContent = result.message;
+
+            } catch (error) {
+
+                sosMessage.textContent =
+                    "Unable to save SOS alert. Please try again.";
+
+            } finally {
+                sosBtn.disabled = false;
+            }
+        },
+
+        function(error) {
+
+            sosMessage.textContent =
+                "Location permission denied or unavailable.";
+
+            sosBtn.disabled = false;
+        },
+
+        {
+            enableHighAccuracy: true,
+            timeout: 15000,
+            maximumAge: 0
+        }
+    );
+
+});
+</script>
+</body>
+</html>

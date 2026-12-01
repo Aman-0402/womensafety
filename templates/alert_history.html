@@ -1,0 +1,101 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SOS Alert History - Women Safety</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<header>
+    <nav class="navbar">
+        <div class="logo">Women<span>Safety</span></div>
+
+        <ul class="nav-links">
+            <li><a href="/">Home</a></li>
+            <li><a href="/dashboard">Dashboard</a></li>
+            <li><a href="/contacts">Contacts</a></li>
+            <li><a href="/safety">Safety Tips</a></li>
+            <li><a href="/logout">Logout</a></li>
+        </ul>
+    </nav>
+</header>
+
+<section class="history-page">
+
+    <div class="history-heading">
+        <h1>🚨 SOS Alert History</h1>
+        <p>View your previously recorded emergency alerts.</p>
+    </div>
+
+    {% if alerts %}
+
+        <div class="history-container">
+
+            {% for alert in alerts %}
+
+                <div class="history-card">
+
+                    <h2>Emergency Alert #{{ alert.id }}</h2>
+
+                    <p>
+                        <strong>Status:</strong>
+                        {{ alert.status }}
+                    </p>
+
+                    <p>
+                        <strong>Latitude:</strong>
+                        {{ alert.latitude }}
+                    </p>
+
+                    <p>
+                        <strong>Longitude:</strong>
+                        {{ alert.longitude }}
+                    </p>
+
+                    <p>
+                        <strong>Accuracy:</strong>
+                        {{ alert.accuracy }} meters
+                    </p>
+
+                    <p>
+                        <strong>Date & Time:</strong>
+                        {{ alert.created_at }}
+                    </p>
+
+                    <a class="map-link"
+                    href="https://www.google.com/maps?q={{ alert.latitude }},{{ alert.longitude }}"
+                    target="_blank"
+                    rel="noopener noreferrer">
+                        View Location on Google Maps
+                    </a>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="empty-history">
+            <h2>No SOS Alerts Found</h2>
+            <p>Your recorded SOS alerts will appear here.</p>
+        </div>
+
+    {% endif %}
+
+    <a href="/dashboard" class="back-home">
+        ← Back to Dashboard
+    </a>
+
+</section>
+
+</body>
+</html>

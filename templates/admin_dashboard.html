@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Women Safety</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="logo">Women<span>Safety</span></div>
+
+    <ul class="nav-links">
+        <li><a href="/dashboard">User Dashboard</a></li>
+        <li><a href="/admin/tips">Manage Tips</a></li>
+        <li><a href="/logout" class="nav-btn">Logout</a></li>
+    </ul>
+</nav>
+
+<section class="admin-dashboard">
+
+    <h1>Admin Dashboard 🛡️</h1>
+    <p class="admin-subtitle">Women Safety Management System</p>
+
+    <!-- Statistics -->
+    <div class="stats-container">
+
+        <div class="stat-card">
+            <h2>👩</h2>
+            <h3>Total Users</h3>
+            <p>{{ total_users }}</p>
+        </div>
+
+        <div class="stat-card">
+            <h2>📞</h2>
+            <h3>Emergency Contacts</h3>
+            <p>{{ total_contacts }}</p>
+        </div>
+
+        <div class="stat-card">
+            <h2>🚨</h2>
+            <h3>Total SOS Alerts</h3>
+            <p>{{ total_alerts }}</p>
+        </div>
+
+    </div>
+
+    <!-- Users List -->
+    <div class="admin-table-section">
+
+        <h2>Registered Users</h2>
+
+        <div class="table-responsive">
+            <table>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Role</th>
+                </tr>
+
+                {% for user in users %}
+                <tr>
+                    <td>{{ user.id }}</td>
+                    <td>{{ user.name }}</td>
+                    <td>{{ user.email }}</td>
+                    <td>{{ user.phone }}</td>
+                    <td>{{ user.role }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5">No Users Found</td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+
+    </div>
+
+    <!-- SOS History -->
+    <div class="admin-table-section">
+
+        <h2>🚨 SOS Alert History</h2>
+
+        <div class="table-responsive">
+            <table>
+                <tr>
+                    <th>Alert ID</th>
+                    <th>User Name</th>
+                    <th>Latitude</th>
+                    <th>Longitude</th>
+                    <th>Status</th>
+                    <th>Date & Time</th>
+                    <th>Location</th>
+                </tr>
+
+                {% for alert in alerts %}
+                <tr>
+                    <td>{{ alert.id }}</td>
+                    <td>{{ alert.name }}</td>
+                    <td>{{ alert.latitude }}</td>
+                    <td>{{ alert.longitude }}</td>
+                    <td>{{ alert.status }}</td>
+                    <td>{{ alert.created_at }}</td>
+                    <td>
+                        <a
+                        href="https://www.google.com/maps?q={{ alert.latitude }},{{ alert.longitude }}"
+                        target="_blank"
+                        rel="noopener noreferrer">
+                            View Map
+                        </a>
+                    </td>
+                </tr>
+
+                {% else %}
+                <tr>
+                    <td colspan="7">No SOS Alerts Found</td>
+                </tr>
+                {% endfor %}
+
+            </table>
+        </div>
+
+    </div>
+
+    <a href="/admin/tips" class="admin-back-link">
+        Manage Safety Tips
+    </a>
+
+</section>
+
+</body>
+</html>

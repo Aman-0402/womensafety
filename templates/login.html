@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Women Safety</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<div class="register-container">
+    <div class="register-box">
+
+        <h1>Welcome Back!</h1>
+        <p>Login to Your Women Safety Account</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="alert {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="POST" action="/login">
+
+            <label>Email Address</label>
+            <input type="email" name="email"
+            placeholder="Enter your email" required>
+
+            <label>Password</label>
+            <input type="password" name="password"
+            placeholder="Enter your password" required>
+
+            <button type="submit" class="register-btn">
+                Login Now
+            </button>
+
+        </form>
+
+        <p class="login-link">
+            Don't have an account?
+            <a href="/register">Register Here</a>
+        </p>
+
+        <a href="/" class="back-home">← Back to Home</a>
+
+    </div>
+</div>
+
+</body>
+</html>

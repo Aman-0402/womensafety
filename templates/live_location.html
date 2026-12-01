@@ -1,0 +1,109 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Location - Women Safety</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<section class="history-page">
+
+    <div class="history-heading">
+        <h1>📍 My Live Location</h1>
+        <p>Allow location permission to find your current location.</p>
+    </div>
+
+    <div class="history-card">
+
+        <button class="sos-button" id="locationBtn">
+            Get My Current Location
+        </button>
+
+        <p id="locationMessage" aria-live="polite"></p>
+
+        <p id="coordinates"></p>
+
+        <a id="googleMapLink"
+        class="map-link"
+        href="#"
+        target="_blank"
+        rel="noopener noreferrer"
+        hidden>
+            Open Location in Google Maps
+        </a>
+
+    </div>
+
+    <br>
+
+    <a href="/dashboard" class="back-home">
+        ← Back to Dashboard
+    </a>
+
+</section>
+
+<script>
+
+const locationBtn = document.getElementById("locationBtn");
+const message = document.getElementById("locationMessage");
+const coordinates = document.getElementById("coordinates");
+const mapLink = document.getElementById("googleMapLink");
+
+locationBtn.addEventListener("click", function() {
+
+    if (!navigator.geolocation) {
+        message.textContent = "Location not supported!";
+        return;
+    }
+
+    locationBtn.disabled = true;
+    message.textContent = "Finding your location...";
+
+    navigator.geolocation.getCurrentPosition(
+
+        function(position) {
+
+            const lat = position.coords.latitude;
+            const lon = position.coords.longitude;
+
+            coordinates.textContent =
+                "Latitude: " + lat +
+                " | Longitude: " + lon;
+
+            mapLink.href =
+                "https://www.google.com/maps?q=" + lat + "," + lon;
+
+            mapLink.hidden = false;
+
+            message.textContent =
+                "Your current location was found successfully!";
+
+            locationBtn.disabled = false;
+        },
+
+        function(error) {
+
+            message.textContent =
+                "Unable to get location. Please allow permission.";
+
+            locationBtn.disabled = false;
+        },
+
+        {
+            enableHighAccuracy: true,
+            timeout: 15000,
+            maximumAge: 0
+        }
+    );
+
+});
+
+</script>
+
+</body>
+</html>

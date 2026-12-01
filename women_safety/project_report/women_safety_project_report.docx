@@ -1,0 +1,345 @@
+WOMEN SAFETY WEB APPLICATION
+
+Project Report
+
+Submitted in partial fulfillment of the requirements for the completion of
+
+[Course / Degree Name]
+
+Submitted By:
+Name: [Your Name]
+Roll Number: [Your Roll Number]
+Class / Semester: [Your Class]
+
+Submitted To:
+[Teacher / Guide Name]
+
+[College / University Name]
+
+Academic Session: [2026–2027]
+
+
+
+
+
+CERTIFICATE
+
+This is to certify that [Your Name], student of [Course / Class], has successfully completed the project titled “Women Safety Web Application” under my guidance.
+
+This project is submitted in partial fulfillment of the academic requirements of [College / University Name].
+
+Project Guide: __________________
+
+Head of Department: __________________
+
+Date: __________________
+
+
+
+
+ACKNOWLEDGEMENT
+
+I would like to express my sincere gratitude to my project guide and teachers for their valuable guidance and support during the development of the Women Safety Web Application.
+
+I am also thankful to my college, friends, and family for their encouragement and support.
+
+Finally, I would like to thank everyone who helped me complete this project successfully.
+
+
+
+
+
+
+
+
+ABSTRACT
+
+The Women Safety Web Application is designed to provide a digital platform that supports women's safety and emergency preparedness.
+
+The application includes user registration and login, a user dashboard, emergency contact management, an SOS location recording feature, safety tips, an admin dashboard, and user profile management.
+
+The frontend is developed using HTML, CSS, and JavaScript. Python Flask is used for backend development, and MySQL is used to store application data.
+
+The main objective of this project is to provide a simple and accessible platform for managing emergency contacts and safety-related information.
+
+
+
+
+
+
+1. INTRODUCTION
+
+Women safety is an important concern in today's society. Technology can help provide useful tools for safety awareness and emergency preparedness.
+
+The Women Safety Web Application is a web-based project developed to help users manage emergency contacts, access safety tips, and record their location during an SOS action.
+
+The system provides separate facilities for normal users and administrators.
+
+
+
+2. OBJECTIVES
+
+- To provide a user registration and login system.
+- To allow users to manage emergency contacts.
+- To provide an SOS feature that records the user's location.
+- To display useful women safety tips.
+- To provide an admin dashboard.
+- To allow users to update their profile information.
+
+
+
+
+
+
+
+3. EXISTING SYSTEM
+
+In a traditional system, emergency contact information and safety-related resources may be maintained separately. Users may face difficulty managing this information in one place.
+
+The proposed application provides a centralized web platform for these basic safety-related functions.
+
+
+
+
+
+4. PROPOSED SYSTEM
+
+The proposed Women Safety Web Application provides the following features:
+
+- Secure user registration and login with hashed passwords.
+- Emergency contact management.
+- SOS location recording.
+- Safety tips section.
+- Admin management of safety tips.
+- Admin dashboard with basic system counts.
+- User profile management.
+
+
+
+
+
+5. HARDWARE AND SOFTWARE REQUIREMENTS
+
+Hardware Requirements
+
+- Computer or laptop
+- Minimum 4 GB RAM recommended
+- Keyboard and mouse
+- Internet connection
+
+Software Requirements
+
+- Operating System: Windows / Linux
+- Frontend: HTML, CSS, JavaScript
+- Backend: Python Flask
+- Database: MySQL
+- Code Editor: Visual Studio Code
+- Browser: Google Chrome or another modern browser
+
+
+
+
+
+
+
+6. TECHNOLOGIES USED
+
+HTML: Used to create the structure of web pages.
+
+CSS: Used to design and style the website.
+
+JavaScript: Used for client-side interactions and browser geolocation.
+
+Python Flask: Used to create backend routes and handle application logic.
+
+MySQL: Used to store user details, emergency contacts, SOS location records, and safety tips.
+
+Flask-Bcrypt: Used for password hashing and password verification.
+
+
+
+
+
+
+
+             USERS
+               |
+       +-------+-------+
+       |       |       |
+       1       1       1
+       |       |       |
+       M       M       M
+ EMERGENCY   SOS    PASSWORD
+ CONTACTS   ALERTS   RESETS
+
+          ADMIN
+             |
+             | manages
+             |
+        SAFETY_TIPS
+
+
+
+
+
+8. DATABASE DESIGN
+
+The Women Safety Web Application uses MySQL as its database management system.
+
+The database contains five main tables: users, emergency_contacts, sos_alerts, safety_tips, and password_resets.
+
+The users table stores user information. The emergency_contacts table stores contacts linked to users through user_id. The sos_alerts table stores the latitude, longitude, accuracy, status, and creation time of SOS records. The safety_tips table stores safety-related information. The password_resets table stores password reset records.
+
+The database uses primary keys and foreign-key relationships where configured to maintain data organization and consistency.
+
+
+
+
+
+
+       USER                         ADMIN
+         |                            |
+         | Registration / Login       | Manage Safety Tips
+         | SOS / Contacts              | View Dashboard
+         |                            |
+         v                            v
+       +--------------------------------+
+       |                                |
+       |    WOMEN SAFETY WEB SYSTEM     |
+       |                                |
+       +--------------------------------+
+                    |
+                    v
+               MYSQL DATABASE
+
+
+
+
+Dataflow daigram level 1 lgana hai 
+
+USER
+  |
+  v
+(1.0 Registration / Login)
+  |
+  v
+ USERS DATABASE
+  |
+  v
+(2.0 User Dashboard)
+  |
+  +------> (3.0 Emergency Contacts) ---> CONTACTS TABLE
+  |
+  +------> (4.0 SOS Location) --------> SOS ALERTS TABLE
+  |
+  +------> (5.0 Safety Tips) <-------- SAFETY TIPS TABLE
+  |
+  +------> (6.0 Profile Management) --> USERS TABLE
+
+ADMIN
+  |
+  +------> (7.0 Admin Management) ----> USERS / SAFETY TIPS DATA
+
+
+
+
+
+
+
+
+9. DATA FLOW DIAGRAM (DFD)
+
+A Data Flow Diagram represents the flow of information in the Women Safety Web Application.
+
+DFD Level 0
+
+The Level 0 DFD shows the complete application as a single process. Users interact with the system for registration, login, emergency contact management, SOS location recording, and safety tips. Administrators manage safety tips and view dashboard information.
+
+DFD Level 1
+
+The Level 1 DFD divides the application into smaller processes, including user authentication, dashboard management, emergency contact management, SOS location recording, safety tips, profile management, and admin management.
+
+MySQL is used to store and retrieve the application's data.
+
+
+
+
+
+
+             Flask Application Daigram 
+
+
+
+
+
+        USER / ADMIN
+             |
+             v
+     FRONTEND (HTML, CSS,
+        JavaScript)
+             |
+             v
+       PYTHON FLASK
+          BACKEND
+             |
+             v
+        MYSQL DATABASE
+
+
+
+
+
+
+
+
+10. SYSTEM ARCHITECTURE
+
+The Women Safety Web Application follows a three-layer architecture.
+
+1. Presentation Layer
+
+This layer is developed using HTML, CSS, and JavaScript. It provides the user interface and allows users to interact with the application.
+
+2. Application Layer
+
+This layer uses Python Flask to process user requests, handle authentication, manage emergency contacts, record SOS locations, and perform administrative operations.
+
+3. Database Layer
+
+This layer uses MySQL to store user information, emergency contacts, SOS records, safety tips, and password reset records.
+
+These layers work together to provide the application's functionality.
+
+
+
+
+
+
+
+
+women_safety/
+│
+├── app.py
+├── requirements.txt
+│
+├── templates/
+│   ├── index.html
+│   ├── register.html
+│   ├── login.html
+│   ├── dashboard.html
+│   ├── contacts.html
+│   ├── safety.html
+│   ├── admin_tips.html
+│   ├── admin_dashboard.html
+│   ├── profile.html
+│   ├── forgot_password.html
+│   └── reset_password.html
+│
+├── static/
+│   ├── css/
+│   │   └── style.css
+│   └── js/
+│       └── script.js
+│
+└── project_report/
+    └── Women_Safety_Project_Report.docx
