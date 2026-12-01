@@ -1,50 +1,14 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Safety Tips - Women Safety</title>
-
-    <link rel="stylesheet"
-    href="{{ url_for('static', filename='css/style.css') }}">
-</head>
-<body>
-
-<section class="safety-page">
-
-    <h1>Women Safety Tips 🛡️</h1>
-
-    <p class="safety-intro">
-        Stay Alert, Stay Aware, Stay Safe.
-    </p>
-
-    <div class="safety-grid">
-
-        {% for tip in tips %}
-
-        <div class="safety-card">
-
-            <div class="safety-icon">🌸</div>
-
-            <h2>{{ tip.title }}</h2>
-
-            <p>{{ tip.description }}</p>
-
-        </div>
-
-        {% else %}
-
-        <p>No Safety Tips Available Yet.</p>
-
-        {% endfor %}
-
-    </div>
-
-    <a href="/dashboard" class="back-home">
-        Back to Dashboard
-    </a>
-
-</section>
-
-</body>
-</html>
+{% extends "base.html" %}
+{% block title %}Safety tips{% endblock %}
+{% block main_class %}reading{% endblock %}
+{% block content %}
+<h1>Safety tips</h1>
+{% for tip in tips %}
+<article class="tip">
+    <h2>{{ tip.title }}</h2>
+    <p class="preline">{{ tip.description }}</p>
+</article>
+{% else %}
+<div class="empty"><p>No tips have been published yet.</p></div>
+{% endfor %}
+{% endblock %}

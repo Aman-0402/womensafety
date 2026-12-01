@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Privacy{% endblock %}
+{% block main_class %}reading{% endblock %}
+{% block content %}
+<h1>Privacy notice</h1>
+
+<h2>What we store</h2>
+<ul>
+    <li>Your name, email, mobile number and a hashed form of your password.</li>
+    <li>The names, numbers and relationships of the contacts you add.</li>
+    <li>The location, accuracy and time of each SOS alert you save.</li>
+</ul>
+<p>Your date of birth is used once to check your age and is not saved.</p>
+
+<h2>Who can see it</h2>
+<p>Administrators of this service can see user details, SOS alerts and the total number of contacts. Whoever runs the database can access everything in it.</p>
+
+<h2>Sharing</h2>
+<p>We don't sell your data or use analytics or advertising trackers. Opening a map sends the location to Google. Choosing Text or WhatsApp sends your message through your phone or WhatsApp.</p>
+
+<h2>Cookies</h2>
+<p>One essential cookie keeps you logged in and protects forms.</p>
+
+<h2>Deleting your data</h2>
+<p>You can delete contacts and alerts one at a time, or delete your whole account from your profile. Copies in backups remain until those backups are removed.</p>
+
+<h2>Questions</h2>
+{% if config.PRIVACY_CONTACT_EMAIL %}
+<p>Email <a href="mailto:{{ config.PRIVACY_CONTACT_EMAIL }}">{{ config.PRIVACY_CONTACT_EMAIL }}</a>.</p>
+{% else %}
+<p>Contact the administrator of this service.</p>
+{% endif %}
+{% endblock %}

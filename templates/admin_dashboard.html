@@ -1,137 +1,60 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Dashboard - Women Safety</title>
+{% extends "base.html" %}
+{% from "_macros.html" import when, map_link %}
+{% block title %}Admin{% endblock %}
+{% block content %}
+<h1>Admin overview</h1>
+<p><a href="{{ url_for('admin.tips') }}">Manage safety tips</a></p>
 
-    <link rel="stylesheet"
-    href="{{ url_for('static', filename='css/style.css') }}">
-</head>
-<body>
+<dl class="totals">
+    <div><dt>Users</dt><dd>{{ totals.users }}</dd></div>
+    <div><dt>Emergency contacts</dt><dd>{{ totals.contacts }}</dd></div>
+    <div><dt>SOS alerts</dt><dd>{{ totals.alerts }}</dd></div>
+</dl>
 
-<nav class="navbar">
-    <div class="logo">Women<span>Safety</span></div>
-
-    <ul class="nav-links">
-        <li><a href="/dashboard">User Dashboard</a></li>
-        <li><a href="/admin/tips">Manage Tips</a></li>
-        <li><a href="/logout" class="nav-btn">Logout</a></li>
-    </ul>
-</nav>
-
-<section class="admin-dashboard">
-
-    <h1>Admin Dashboard 🛡️</h1>
-    <p class="admin-subtitle">Women Safety Management System</p>
-
-    <!-- Statistics -->
-    <div class="stats-container">
-
-        <div class="stat-card">
-            <h2>👩</h2>
-            <h3>Total Users</h3>
-            <p>{{ total_users }}</p>
-        </div>
-
-        <div class="stat-card">
-            <h2>📞</h2>
-            <h3>Emergency Contacts</h3>
-            <p>{{ total_contacts }}</p>
-        </div>
-
-        <div class="stat-card">
-            <h2>🚨</h2>
-            <h3>Total SOS Alerts</h3>
-            <p>{{ total_alerts }}</p>
-        </div>
-
-    </div>
-
-    <!-- Users List -->
-    <div class="admin-table-section">
-
-        <h2>Registered Users</h2>
-
-        <div class="table-responsive">
-            <table>
-                <tr>
-                    <th>ID</th>
-                    <th>Name</th>
-                    <th>Email</th>
-                    <th>Phone</th>
-                    <th>Role</th>
-                </tr>
-
-                {% for user in users %}
-                <tr>
-                    <td>{{ user.id }}</td>
-                    <td>{{ user.name }}</td>
-                    <td>{{ user.email }}</td>
-                    <td>{{ user.phone }}</td>
-                    <td>{{ user.role }}</td>
-                </tr>
-                {% else %}
-                <tr>
-                    <td colspan="5">No Users Found</td>
-                </tr>
-                {% endfor %}
-            </table>
-        </div>
-
-    </div>
-
-    <!-- SOS History -->
-    <div class="admin-table-section">
-
-        <h2>🚨 SOS Alert History</h2>
-
-        <div class="table-responsive">
-            <table>
-                <tr>
-                    <th>Alert ID</th>
-                    <th>User Name</th>
-                    <th>Latitude</th>
-                    <th>Longitude</th>
-                    <th>Status</th>
-                    <th>Date & Time</th>
-                    <th>Location</th>
-                </tr>
-
+<section class="section">
+    <h2>SOS alerts</h2>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="SOS alerts table">
+        <table>
+            <thead><tr><th>ID</th><th>Time</th><th>Name</th><th>Phone</th><th>Location</th><th>Status</th></tr></thead>
+            <tbody>
                 {% for alert in alerts %}
                 <tr>
                     <td>{{ alert.id }}</td>
+                    <td>{{ when(alert.created_at) }}</td>
                     <td>{{ alert.name }}</td>
-                    <td>{{ alert.latitude }}</td>
-                    <td>{{ alert.longitude }}</td>
+                    <td><a href="tel:+{{ config.PHONE_COUNTRY_CODE }}{{ alert.phone }}">{{ alert.phone }}</a></td>
+                    <td>{{ map_link(alert.latitude, alert.longitude, alert.latitude ~ ', ' ~ alert.longitude) }}</td>
                     <td>{{ alert.status }}</td>
-                    <td>{{ alert.created_at }}</td>
-                    <td>
-                        <a
-                        href="https://www.google.com/maps?q={{ alert.latitude }},{{ alert.longitude }}"
-                        target="_blank"
-                        rel="noopener noreferrer">
-                            View Map
-                        </a>
-                    </td>
                 </tr>
-
                 {% else %}
-                <tr>
-                    <td colspan="7">No SOS Alerts Found</td>
-                </tr>
+                <tr><td colspan="6">No alerts on this page.</td></tr>
                 {% endfor %}
-
-            </table>
-        </div>
-
+            </tbody>
+        </table>
     </div>
-
-    <a href="/admin/tips" class="admin-back-link">
-        Manage Safety Tips
-    </a>
-
+    <p class="pager">
+        {% if alerts_page > 1 %}<a href="{{ url_for('admin.dashboard', alerts_page=alerts_page - 1, users_page=users_page) }}">Newer alerts</a>{% endif %}
+        {% if alerts_page * page_size < totals.alerts %}<a href="{{ url_for('admin.dashboard', alerts_page=alerts_page + 1, users_page=users_page) }}">Older alerts</a>{% endif %}
+    </p>
 </section>
 
-</body>
-</html>
+<section class="section">
+    <h2>Users</h2>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Users table">
+        <table>
+            <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Role</th></tr></thead>
+            <tbody>
+                {% for user in users %}
+                <tr><td>{{ user.id }}</td><td>{{ user.name }}</td><td>{{ user.email }}</td><td>{{ user.phone }}</td><td>{{ user.role }}</td></tr>
+                {% else %}
+                <tr><td colspan="5">No users on this page.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <p class="pager">
+        {% if users_page > 1 %}<a href="{{ url_for('admin.dashboard', users_page=users_page - 1, alerts_page=alerts_page) }}">Newer users</a>{% endif %}
+        {% if users_page * page_size < totals.users %}<a href="{{ url_for('admin.dashboard', users_page=users_page + 1, alerts_page=alerts_page) }}">Older users</a>{% endif %}
+    </p>
+</section>
+{% endblock %}

@@ -1,65 +1,38 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Profile - Women Safety</title>
+{% extends "base.html" %}
+{% block title %}Profile{% endblock %}
+{% block main_class %}narrow{% endblock %}
+{% block content %}
+<h1>Profile</h1>
+<form class="form" method="post" action="{{ url_for('main.profile') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="name">Full name</label>
+    <input id="name" type="text" name="name" value="{{ current_user.name }}" autocomplete="name" maxlength="100" required>
+    <label for="email">Email</label>
+    <input id="email" type="email" value="{{ current_user.email }}" disabled>
+    <label for="phone">Mobile number</label>
+    <input id="phone" type="tel" name="phone" value="{{ current_user.phone }}" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" required>
+    <button class="button" type="submit">Save changes</button>
+</form>
 
-    <link rel="stylesheet"
-    href="{{ url_for('static', filename='css/style.css') }}">
-</head>
-<body>
-
-<nav class="navbar">
-    <div class="logo">Women<span>Safety</span></div>
-
-    <ul class="nav-links">
-        <li><a href="/dashboard">Dashboard</a></li>
-        <li><a href="/contacts">Contacts</a></li>
-        <li><a href="/safety">Safety Tips</a></li>
-        <li><a href="/logout">Logout</a></li>
-    </ul>
-</nav>
-
-<section class="profile-page">
-
-    <div class="profile-box">
-
-        <h1>My Profile 👩</h1>
-        <p>Manage your personal information</p>
-
-        {% with messages = get_flashed_messages(with_categories=true) %}
-            {% for category, message in messages %}
-                <div class="alert {{ category }}">{{ message }}</div>
-            {% endfor %}
-        {% endwith %}
-
-        <form method="POST" action="/profile">
-
-            <label>Full Name</label>
-            <input type="text" name="name"
-            value="{{ user.name }}" maxlength="100" required>
-
-            <label>Email Address</label>
-            <input type="email" value="{{ user.email }}" disabled>
-
-            <label>Mobile Number</label>
-            <input type="tel" name="phone"
-            value="{{ user.phone }}" pattern="[0-9]{10}" required>
-
-            <button type="submit" class="register-btn">
-                Update Profile
-            </button>
-
-        </form>
-
-        <a href="/dashboard" class="back-home">
-            ← Back to Dashboard
-        </a>
-
-    </div>
-
+<section class="section">
+    <h2>Account</h2>
+    <p><a href="{{ url_for('auth.change_password') }}">Change password</a></p>
+    <form method="post" action="{{ url_for('auth.logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="button button-outline" type="submit">Log out</button>
+    </form>
 </section>
 
-</body>
-</html>
+<section class="section">
+    <details>
+        <summary>Delete my account</summary>
+        <p>This permanently removes your profile, contacts and SOS history.</p>
+        <form class="form" method="post" action="{{ url_for('auth.delete_account') }}" data-confirm="Delete your account permanently?">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label for="delete_password">Your password</label>
+            <input id="delete_password" type="password" name="password" autocomplete="current-password" required>
+            <button class="button button-danger" type="submit">Delete account</button>
+        </form>
+    </details>
+</section>
+{% endblock %}

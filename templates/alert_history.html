@@ -1,101 +1,30 @@
-
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>SOS Alert History - Women Safety</title>
-
-    <link rel="stylesheet"
-    href="{{ url_for('static', filename='css/style.css') }}">
-</head>
-
-<body>
-
-<header>
-    <nav class="navbar">
-        <div class="logo">Women<span>Safety</span></div>
-
-        <ul class="nav-links">
-            <li><a href="/">Home</a></li>
-            <li><a href="/dashboard">Dashboard</a></li>
-            <li><a href="/contacts">Contacts</a></li>
-            <li><a href="/safety">Safety Tips</a></li>
-            <li><a href="/logout">Logout</a></li>
-        </ul>
-    </nav>
-</header>
-
-<section class="history-page">
-
-    <div class="history-heading">
-        <h1>🚨 SOS Alert History</h1>
-        <p>View your previously recorded emergency alerts.</p>
-    </div>
-
-    {% if alerts %}
-
-        <div class="history-container">
-
-            {% for alert in alerts %}
-
-                <div class="history-card">
-
-                    <h2>Emergency Alert #{{ alert.id }}</h2>
-
-                    <p>
-                        <strong>Status:</strong>
-                        {{ alert.status }}
-                    </p>
-
-                    <p>
-                        <strong>Latitude:</strong>
-                        {{ alert.latitude }}
-                    </p>
-
-                    <p>
-                        <strong>Longitude:</strong>
-                        {{ alert.longitude }}
-                    </p>
-
-                    <p>
-                        <strong>Accuracy:</strong>
-                        {{ alert.accuracy }} meters
-                    </p>
-
-                    <p>
-                        <strong>Date & Time:</strong>
-                        {{ alert.created_at }}
-                    </p>
-
-                    <a class="map-link"
-                    href="https://www.google.com/maps?q={{ alert.latitude }},{{ alert.longitude }}"
-                    target="_blank"
-                    rel="noopener noreferrer">
-                        View Location on Google Maps
-                    </a>
-
-                </div>
-
-            {% endfor %}
-
+{% extends "base.html" %}
+{% from "_macros.html" import when, map_link %}
+{% block title %}SOS history{% endblock %}
+{% block main_class %}reading{% endblock %}
+{% block content %}
+<h1>SOS history</h1>
+{% if alerts %}
+<p class="muted">Newest first. Showing up to {{ limit }} alerts.</p>
+<ol class="timeline">
+    {% for alert in alerts %}
+    <li>
+        <h2>{{ when(alert.created_at) }}</h2>
+        <p>{{ alert.latitude }}, {{ alert.longitude }}{% if alert.accuracy is not none %}, accurate to about {{ alert.accuracy | round | int }} m{% endif %}</p>
+        <div class="row-actions">
+            {{ map_link(alert.latitude, alert.longitude) }}
+            <form method="post" action="{{ url_for('main.delete_alert', alert_id=alert.id) }}" data-confirm="Delete this alert?">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="button button-small button-outline" type="submit">Delete</button>
+            </form>
         </div>
-
-    {% else %}
-
-        <div class="empty-history">
-            <h2>No SOS Alerts Found</h2>
-            <p>Your recorded SOS alerts will appear here.</p>
-        </div>
-
-    {% endif %}
-
-    <a href="/dashboard" class="back-home">
-        ← Back to Dashboard
-    </a>
-
-</section>
-
-</body>
-</html>
+    </li>
+    {% endfor %}
+</ol>
+{% else %}
+<div class="empty">
+    <p>No alerts yet. When you press SOS, the time and place appear here.</p>
+    <a class="button" href="{{ url_for('main.dashboard') }}">Go to home</a>
+</div>
+{% endif %}
+{% endblock %}

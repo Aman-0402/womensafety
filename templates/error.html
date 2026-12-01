@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ title }} | Women Safety</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <main class="wrap narrow">
+        <h1>{{ title }}</h1>
+        <p>{{ detail }}</p>
+        <div class="actions">
+            <a class="button" href="{{ url_for('main.home') }}">Go to home page</a>
+            <a class="button button-danger" href="tel:112">Call 112</a>
+        </div>
+        <p class="muted">Error {{ code }}</p>
+    </main>
+</body>
+</html>
