@@ -1,0 +1,2 @@
+# Never convert line endings inside PDFs; it corrupts them.
+*.pdf binary

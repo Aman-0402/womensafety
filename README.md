@@ -37,6 +37,8 @@ Installing, offline support and location all need **HTTPS** on a phone. Plain `h
 
 ## Setup
 
+New to the project? Follow the step-by-step [setup guide (PDF)](docs/SETUP_GUIDE.pdf).
+
 You need Python 3.12 or newer. The database is **SQLite** by default, a local file that needs no server. MySQL 8 also works. Commands are for Windows PowerShell.
 
 ### 1. Install
